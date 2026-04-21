@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import sqlite3
-import time
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 
-from Security.auth import get_current_user
+from routers.auth import get_current_user
 from db import get_db
 
 router = APIRouter(prefix="/data", tags=["data"])

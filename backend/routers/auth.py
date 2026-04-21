@@ -14,7 +14,7 @@ from pwdlib import PasswordHash
 from db import get_db
 
 
-_secrets_file = Path(__file__).parent / ".secrets"
+_secrets_file = "C:\\Users\\utsit\\Projects\\ActivityRecognitionApp\\backend\\Security\\.secrets"
 with open(_secrets_file, "r", encoding="utf-8") as _f:
     SECRET_KEY = _f.read().strip()
 
