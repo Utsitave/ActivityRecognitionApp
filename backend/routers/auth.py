@@ -29,16 +29,6 @@ password_hash = PasswordHash.recommended()
 bearer_scheme = HTTPBearer()
 
 
-# =========================
-# database helpers
-# =========================
-
-
-
-# =========================
-# schemas
-# =========================
-
 class RegisterRequest(BaseModel):
     username: str
     email: EmailStr

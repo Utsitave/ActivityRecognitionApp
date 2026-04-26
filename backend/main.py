@@ -1,14 +1,27 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from db import init_db
 from routers.auth import router as auth_router
 from routers.data import router as data_router
 
-app = FastAPI(title="Activity Recognition API")
 
-#
-# @app.on_event("startup")
-# def on_startup():
-#     init_db()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="Activity Recognition API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 app.include_router(auth_router)

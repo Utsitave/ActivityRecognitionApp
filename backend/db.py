@@ -43,8 +43,8 @@ def init_db():
     conn.commit()
     conn.close()
 
-def get_db(db_path):
-    conn = sqlite3.connect(db_path)
+def get_db():
+    conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     try:
