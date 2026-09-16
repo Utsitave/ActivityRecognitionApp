@@ -40,6 +40,18 @@ def init_db():
         );
     """)
 
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS sensor_windows (
+            id             INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id        INTEGER NOT NULL,
+            activity_label TEXT    NOT NULL,
+            samples        TEXT    NOT NULL,
+            sample_count   INTEGER NOT NULL,
+            recorded_at    INTEGER NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        );
+    """)
+
     conn.commit()
     conn.close()
 
