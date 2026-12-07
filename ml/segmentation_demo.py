@@ -161,6 +161,13 @@ def main():
     u = max(per_user_store, key=lambda k: len(runs(per_user_store[k][0])))
     true, raw, smooth, gate = per_user_store[u]
     n = min(len(true), 1500)
+    (OUT / "segmentation_timeline.json").write_text(json.dumps({
+        "user": int(u), "seconds": int(n),
+        "true": [list(map(lambda v: v if isinstance(v, str) else int(v), r)) for r in runs(true[:n])],
+        "raw": [list(map(lambda v: v if isinstance(v, str) else int(v), r)) for r in runs(raw[:n])],
+        "smooth": [list(map(lambda v: v if isinstance(v, str) else int(v), r)) for r in runs(smooth[:n])],
+        "sleep": [[int(s), int(e)] for lab, s, e in runs(np.where(gate[:n], "A", "S")) if lab == "S"],
+    }, ensure_ascii=False))
     fig, ax = plt.subplots(figsize=(11, 2.9))
     rows = [("Etykiety rzeczywiste", true), ("Predykcja surowa (co 1 s)", raw),
             ("Po wygładzeniu i scaleniu", smooth)]
