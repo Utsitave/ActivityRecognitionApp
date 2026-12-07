@@ -144,52 +144,35 @@ sec("Wstęp");
 // ================= 4. Architektura =================
 sec("Rozwiązanie");
 {
-  const s = slide("JASNY", "Architektura systemu i technologie",
-    "[1:00] System ma trzy części. Aplikacja na Androida w Kotlinie, z interfejsem w Jetpack Compose, wstrzykiwaniem zależności Hilt i komunikacją Retrofit. Łączy się przez HTTPS z serwerem FastAPI, który uwierzytelnia użytkownika tokenami JWT i waliduje dane biblioteką Pydantic. Dane trafiają do bazy SQLite: konta, tokeny odświeżania, aktywności i nagrania z czujnika. Czwarta część to potok uczenia maszynowego w Pythonie: dziś scikit-learn, docelowo TensorFlow i eksport do TensorFlow Lite. Elementy z przerywaną ramką są zaplanowane: model na telefonie i usługa działająca w tle.");
-  const y0 = 1.65, bh = 2.75;
+  const s = slide("JASNY", "Architektura systemu",
+    "[1:00] System ma cztery części. Aplikacja na Androida w Kotlinie z interfejsem Jetpack Compose zbiera dane z akcelerometru, a docelowo będzie też uruchamiać model i działać w tle. Komunikuje się przez HTTPS z serwerem FastAPI, który uwierzytelnia użytkownika tokenami JWT i waliduje dane biblioteką Pydantic. Serwer zapisuje konta, aktywności i nagrania z czujnika w bazie SQLite. Czwarta część to model uczenia maszynowego w Pythonie: dziś scikit-learn, docelowo TensorFlow. Model trenuję na nagraniach z bazy i zbiorze WISDM, a potem eksportuję do TensorFlow Lite i przenoszę na telefon. Strzałki przerywane oznaczają elementy zaplanowane.");
+  const bw = 3.35, bh = 2.15, y = 1.75, gap = (W - 3 * bw) / 2;
   const boxes = [
-    { x: M, w: 3.75, head: "Aplikacja Android", sub: "Kotlin · Jetpack Compose · Hilt · Retrofit",
-      items: [["Logowanie i tokeny (DataStore)", 0], ["Nagrywanie akcelerometru z etykietą", 0], ["Model TFLite na telefonie", 1], ["Usługa w tle: uśpienie i aktywność", 1]] },
-    { x: M + 4.4, w: 3.4, head: "Serwer FastAPI", sub: "Python · Pydantic · JWT",
-      items: [["/register, /login, /token/refresh", 0], ["/data: aktywności użytkownika", 0], ["/data/sensor: nagrania z etykietą", 0], ["Statystyki i historia", 1]] },
-    { x: M + 8.45, w: 3.1, head: "Baza SQLite", sub: "dane użytkowników",
-      items: [["users, refresh_tokens", 0], ["activity: typ, start, stop", 0], ["sensor_windows: próbki x, y, z", 0]] },
+    ["Telefon", "Android · Kotlin", "zbieranie danych\ndocelowo: model w tle"],
+    ["Serwer", "FastAPI · Python", "konta i tokeny JWT\nnagrania i historia"],
+    ["Baza danych", "SQLite", "użytkownicy\naktywności, nagrania"],
   ];
-  boxes.forEach((b) => {
-    card(s, b.x, y0, b.w, bh);
-    txt(s, b.head, { x: b.x + 0.25, y: y0 + 0.22, w: b.w - 0.5, h: 0.35, fontSize: 18, bold: true, color: K.ink });
-    txt(s, b.sub, { x: b.x + 0.25, y: y0 + 0.6, w: b.w - 0.5, h: 0.3, fontSize: 12, color: K.teal, bold: true });
-    b.items.forEach(([t, planned], j) => {
-      const iy = y0 + 1.0 + j * 0.42;
-      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: b.x + 0.2, y: iy, w: b.w - 0.4, h: 0.34, rectRadius: 0.05,
-        fill: { color: planned ? K.card : K.tealLight }, line: { color: planned ? K.muted : K.tealLight, width: 1, dashType: planned ? "dash" : "solid" } });
-      txt(s, t, { x: b.x + 0.32, y: iy, w: b.w - 0.64, h: 0.34, fontSize: 12, color: planned ? K.muted : K.tealDark, valign: "middle" });
-    });
+  boxes.forEach(([t, tech, d], i) => {
+    const x = M + i * (bw + gap);
+    card(s, x, y, bw, bh);
+    txt(s, t, { x: x + 0.3, y: y + 0.25, w: bw - 0.6, h: 0.5, fontSize: 26, bold: true, color: K.ink });
+    txt(s, tech, { x: x + 0.3, y: y + 0.8, w: bw - 0.6, h: 0.4, fontSize: 18, bold: true, color: K.teal });
+    txt(s, d, { x: x + 0.3, y: y + 1.25, w: bw - 0.6, h: 0.8, fontSize: 16, color: K.body });
+    if (i < 2) {
+      arrow(s, x + bw + 0.1, y + bh / 2, x + bw + gap - 0.1, y + bh / 2, K.teal);
+      txt(s, i === 0 ? "HTTPS" : "SQL", { x: x + bw, y: y + bh / 2 - 0.45, w: gap, h: 0.35, fontSize: 14, bold: true, color: K.muted, align: "center" });
+    }
   });
-  // strzałki między blokami
-  arrow(s, M + 3.75, y0 + 1.2, M + 4.4, y0 + 1.2, K.teal);
-  arrow(s, M + 4.4, y0 + 1.7, M + 3.75, y0 + 1.7, K.teal);
-  txt(s, "HTTPS\nJWT", { x: M + 3.75, y: y0 + 1.95, w: 0.65, h: 0.5, fontSize: 11, color: K.muted, align: "center" });
-  arrow(s, M + 7.8, y0 + 1.45, M + 8.45, y0 + 1.45, K.teal);
-  // potok ML
   const my = 5.0, mh = 1.4;
   card(s, M, my, W, mh, { fill: K.tealLight, line: K.tealLight });
-  txt(s, "Potok uczenia maszynowego (Python)", { x: M + 0.3, y: my + 0.2, w: 4.2, h: 0.35, fontSize: 16, bold: true, color: K.tealDark });
-  txt(s, "pandas · NumPy · scikit-learn; docelowo TensorFlow → TensorFlow Lite", { x: M + 0.3, y: my + 0.6, w: 4.6, h: 0.6, fontSize: 13, color: K.tealDark });
-  const steps = ["Dane: WISDM i własne nagrania", "Okna, cechy, trening", "Ocena po osobach", "Eksport modelu .tflite"];
-  const sw = 1.45, sx0 = M + 4.95;
-  steps.forEach((t, j) => {
-    const sx = sx0 + j * (sw + 0.22);
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: sx, y: my + 0.3, w: sw, h: 0.8, rectRadius: 0.06, fill: { color: K.card },
-      line: { color: j === 3 ? K.muted : K.card, width: 1, dashType: j === 3 ? "dash" : "solid" } });
-    txt(s, t, { x: sx + 0.08, y: my + 0.3, w: sw - 0.16, h: 0.8, fontSize: 12, color: j === 3 ? K.muted : K.ink, align: "center", valign: "middle" });
-    if (j < 3) arrow(s, sx + sw, my + 0.7, sx + sw + 0.22, my + 0.7, K.tealDark);
-  });
-  arrow(s, M + 1.85, my, M + 1.85, y0 + bh, K.tealDark, true);
-  txt(s, "model na telefon", { x: M + 1.95, y: y0 + bh + 0.12, w: 1.8, h: 0.3, fontSize: 11, color: K.tealDark });
-  arrow(s, M + 9.9, y0 + bh, M + 9.9, my, K.tealDark, true);
-  txt(s, "dane do treningu", { x: M + 10.0, y: y0 + bh + 0.12, w: 1.8, h: 0.3, fontSize: 11, color: K.tealDark });
-  source(s, "Ramka przerywana: element zaplanowany. Kod: repozytorium ActivityRecognitionApp");
+  txt(s, "Model uczenia maszynowego", { x: M + 0.4, y: my + 0.22, w: 6.5, h: 0.5, fontSize: 24, bold: true, color: K.tealDark });
+  txt(s, "Python: scikit-learn → TensorFlow Lite", { x: M + 0.4, y: my + 0.78, w: 6.5, h: 0.4, fontSize: 18, color: K.tealDark });
+  const px = M + bw / 2, dx = M + 2 * (bw + gap) + bw / 2;
+  arrow(s, px, my, px, y + bh, K.tealDark, true);
+  txt(s, "model na telefon", { x: px + 0.15, y: y + bh + 0.3, w: 2.5, h: 0.35, fontSize: 14, bold: true, color: K.tealDark });
+  arrow(s, dx, y + bh, dx, my, K.tealDark);
+  txt(s, "dane do treningu", { x: dx - 2.45, y: y + bh + 0.3, w: 2.3, h: 0.35, fontSize: 14, bold: true, color: K.tealDark, align: "right" });
+  source(s, "Strzałka przerywana: element zaplanowany");
 }
 
 // ================= 5. Aplikacja – etap 1 =================
