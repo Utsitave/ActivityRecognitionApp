@@ -72,6 +72,26 @@ def plot_cm(y, p, labels, title, fname):
     fig.tight_layout(); fig.savefig(OUT / fname, dpi=200); plt.close(fig)
 
 
+def plot_comparison(summary):
+    """Literatura vs losowy CV vs walidacja po użytkownikach."""
+    names = [n for n in MODELS]
+    rnd = [summary["results"]["43 cechy (Kwapisz) | random"][n]["acc"] for n in names]
+    usr = [summary["results"]["43 cechy (Kwapisz) | user"][n]["acc"] for n in names]
+    usr_ext = [summary["results"]["Cechy rozszerzone | user"][n]["acc"] for n in names]
+    pap = [PAPER.get(n, np.nan) for n in names]
+    xs = np.arange(len(names)); w = 0.2
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar(xs - 1.5 * w, pap, w, label="Kwapisz i in. 2011 (10-fold)", color="#999999")
+    ax.bar(xs - 0.5 * w, rnd, w, label="Nasze – 43 cechy, 10-fold losowy", color="#8FB3DE")
+    ax.bar(xs + 0.5 * w, usr, w, label="Nasze – 43 cechy, po użytkownikach", color="#4C72B0")
+    ax.bar(xs + 1.5 * w, usr_ext, w, label="Nasze – cechy rozszerz., po użytkownikach", color="#DD8452")
+    ax.set_xticks(xs); ax.set_xticklabels(names, rotation=15, ha="right", fontsize=9)
+    ax.set_ylabel("Dokładność [%]"); ax.set_ylim(0, 100); ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=2, frameon=False)
+    ax.set_title("Baseline na WISDM v1.1 – 6 klas, okno 10 s", fontsize=11)
+    fig.tight_layout(); fig.savefig(OUT / "baseline_comparison.png", dpi=200); plt.close(fig)
+
+
+
 def main():
     t0 = time.time()
     df = load_wisdm()
@@ -118,22 +138,7 @@ def main():
     ax.set_ylim(0, 100); ax.legend(loc="lower right"); fig.tight_layout()
     fig.savefig(OUT / "per_user_acc.png", dpi=200); plt.close(fig)
 
-    # Wykres porównawczy: literatura vs losowy CV vs po użytkownikach
-    names = [n for n in MODELS]
-    rnd = [summary["results"]["43 cechy (Kwapisz) | random"][n]["acc"] for n in names]
-    usr = [summary["results"]["43 cechy (Kwapisz) | user"][n]["acc"] for n in names]
-    usr_ext = [summary["results"]["Cechy rozszerzone | user"][n]["acc"] for n in names]
-    pap = [PAPER.get(n, np.nan) for n in names]
-    xs = np.arange(len(names)); w = 0.2
-    fig, ax = plt.subplots(figsize=(10, 4.2))
-    ax.bar(xs - 1.5 * w, pap, w, label="Kwapisz i in. 2011 (10-fold)", color="#999999")
-    ax.bar(xs - 0.5 * w, rnd, w, label="Nasze – 43 cechy, 10-fold losowy", color="#8FB3DE")
-    ax.bar(xs + 0.5 * w, usr, w, label="Nasze – 43 cechy, po użytkownikach", color="#4C72B0")
-    ax.bar(xs + 1.5 * w, usr_ext, w, label="Nasze – cechy rozszerz., po użytkownikach", color="#DD8452")
-    ax.set_xticks(xs); ax.set_xticklabels(names, rotation=15, ha="right", fontsize=9)
-    ax.set_ylabel("Dokładność [%]"); ax.set_ylim(0, 100); ax.legend(fontsize=8, loc="upper left")
-    ax.set_title("Baseline na WISDM v1.1 – 6 klas, okno 10 s", fontsize=11)
-    fig.tight_layout(); fig.savefig(OUT / "baseline_comparison.png", dpi=200); plt.close(fig)
+    plot_comparison(summary)
 
     (OUT / "baseline_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False, default=float))
     print(f"Gotowe w {time.time() - t0:.0f}s. Wyniki w {OUT}")
