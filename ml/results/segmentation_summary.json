@@ -1,0 +1,39 @@
+{
+  "seconds_total": 54749,
+  "acc_per_second_raw": 96.55336170523663,
+  "acc_per_second_smoothed": 97.0172971195821,
+  "segments_true": 165,
+  "segments_pred_raw": 510,
+  "segments_pred_smoothed": 208,
+  "mean_iou_raw": 0.9126420935143511,
+  "mean_iou_smoothed": 0.951555149492356,
+  "median_boundary_err_s_raw": 1.0,
+  "median_boundary_err_s_smoothed": 1.0,
+  "duration_true_min": {
+    "Chód": 538.2,
+    "Bieg": 284.9,
+    "Odpoczynek": 89.4
+  },
+  "duration_pred_min": {
+    "Chód": 524.5,
+    "Bieg": 299.1,
+    "Odpoczynek": 88.9
+  },
+  "duration_err_pct": {
+    "Chód": -2.5,
+    "Bieg": 5.0,
+    "Odpoczynek": -0.6
+  },
+  "gate_sleep_fraction_pct": 9.033954958081427,
+  "gate_sleep_on_rest_pct": 92.24170085788884,
+  "gate_sleep_on_motion_pct": 0.0,
+  "params": {
+    "win_s": 5.0,
+    "step_s": 1.0,
+    "smooth": 9,
+    "min_seg_s": 15,
+    "gate_on": 1.0,
+    "gate_off": 0.6,
+    "gate_hold_s": 10
+  }
+}
