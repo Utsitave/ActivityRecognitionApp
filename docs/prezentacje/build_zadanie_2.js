@@ -381,20 +381,18 @@ sec("Wyniki");
     txt(s, l, { x: lx + 0.27, y: ay + 0.4, w: 1.1, h: 0.28, fontSize: 11, color: K.body, valign: "middle" });
     lx += 1.15;
   });
-  // statystyki
+  // statystyki (uproszczone: 3 karty)
   const cards = [
-    [`${seg.segments_pred_raw} → ${seg.segments_pred_smoothed}`, `liczba sesji (prawdziwych: ${seg.segments_true})`],
-    [`${fmt(seg.mean_iou_raw, 2)} → ${fmt(seg.mean_iou_smoothed, 2)}`, "średnie IoU sesji"],
-    [`${fmt(seg.median_boundary_err_s_smoothed, 0)} s`, "mediana błędu granicy sesji"],
-    ["≤ 5%", "błąd łącznego czasu: chód −2,5%, bieg +5,0%, spoczynek −0,6%"],
-    [`${Math.round(seg.gate_sleep_on_rest_pct)}% / 0%`, "czas w SLEEP: podczas spoczynku / podczas ruchu"],
+    [`${seg.segments_pred_raw} → ${seg.segments_pred_smoothed}`, `sesji po wygładzeniu\n(prawdziwych: ${seg.segments_true})`],
+    ["≤ 5%", "błąd łącznego czasu\naktywności"],
+    [`${Math.round(seg.gate_sleep_on_rest_pct)}%`, "czasu spoczynku\nw trybie SLEEP"],
   ];
-  const cw = (W - 4 * 0.25) / 5, cy = 4.6, ch = 1.85;
+  const gp = 0.45, cw = (W - 2 * gp) / 3, cy = 4.55, ch = 1.95;
   cards.forEach(([v, l], j) => {
-    const x = M + j * (cw + 0.25);
+    const x = M + j * (cw + gp);
     card(s, x, cy, cw, ch);
-    txt(s, v, { x: x + 0.2, y: cy + 0.2, w: cw - 0.4, h: 0.5, fontSize: 22, bold: true, color: K.teal });
-    txt(s, l, { x: x + 0.2, y: cy + 0.78, w: cw - 0.4, h: 0.95, fontSize: 13, color: K.body });
+    txt(s, v, { x: x + 0.2, y: cy + 0.2, w: cw - 0.4, h: 0.75, fontSize: 36, bold: true, color: K.teal, align: "center" });
+    txt(s, l, { x: x + 0.2, y: cy + 1.0, w: cw - 0.4, h: 0.8, fontSize: 18, color: K.body, align: "center" });
   });
   source(s, `Symulacja na WISDM: ${Math.round(seg.seconds_total / 60)} min nagrań 36 osób, walidacja po osobach (5 części); oś czasu: osoba ${tl.user}`);
 }
