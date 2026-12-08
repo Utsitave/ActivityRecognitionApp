@@ -170,15 +170,15 @@ sec("Rozwiązanie");
 {
   const s = slide("JASNY", "Etap 1: aplikacja do zbierania danych",
     "[0:45] Pierwszy etap jest gotowy. Użytkownik loguje się, wybiera aktywność, na przykład bieg, i naciska start. Aplikacja nagrywa akcelerometr: trzy osie i znacznik czasu, obecnie około 50 razy na sekundę. Po zatrzymaniu całe nagranie z etykietą trafia na serwer FastAPI, który sprawdza token JWT, waliduje dane i zapisuje je w bazie. Tokeny dostępu są ważne 15 minut, a tokeny odświeżania 7 dni. Przed nagraniami innych osób poprawię dwie rzeczy: znacznik czasu będzie brany z czujnika zamiast z zegara systemowego, a próbkowanie ustawię na stałe 20 herców, jak w WISDM.");
-  const steps = [["Wybór etykiety", "np. bieg, chód, rower"], ["Nagrywanie", "akcelerometr: osie x, y, z"], ["Wysyłka", "nagranie z etykietą trafia do bazy"]];
-  const cw = (W - 2 * 0.45) / 3, y = 1.75, h = 2.95;
+  const steps = [["Wybór etykiety", "np. bieg, chód, rower"], ["Nagrywanie", "akcelerometr x, y, z"], ["Wysyłka", "nagranie z etykietą trafia do bazy"]];
+  const cw = (W - 2 * 0.45) / 3, h = 3.7, y = 4.05 - h / 2;
   steps.forEach(([t, d], j) => {
-    const x = M + j * (cw + 0.45);
+    const x = M + j * (cw + 0.45), c = { align: "center" };
     card(s, x, y, cw, h);
-    s.addShape(pres.shapes.OVAL, { x: x + 0.35, y: y + 0.35, w: 0.7, h: 0.7, fill: { color: K.teal }, line: { color: K.teal } });
-    txt(s, String(j + 1), { x: x + 0.35, y: y + 0.35, w: 0.7, h: 0.7, fontSize: 24, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-    txt(s, t, { x: x + 0.35, y: y + 1.25, w: cw - 0.7, h: 0.45, fontSize: 22, bold: true, color: K.ink });
-    txt(s, d, { x: x + 0.35, y: y + 1.85, w: cw - 0.7, h: 0.9, fontSize: 18, color: K.body });
+    s.addShape(pres.shapes.OVAL, { x: x + cw / 2 - 0.5, y: y + 0.45, w: 1.0, h: 1.0, fill: { color: K.teal }, line: { color: K.teal } });
+    txt(s, String(j + 1), { x: x + cw / 2 - 0.5, y: y + 0.45, w: 1.0, h: 1.0, fontSize: 32, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    txt(s, t, { x: x + 0.2, y: y + 1.8, w: cw - 0.4, h: 0.55, fontSize: 28, bold: true, color: K.ink, ...c });
+    txt(s, d, { x: x + 0.3, y: y + 2.5, w: cw - 0.6, h: 0.95, fontSize: 20, color: K.body, ...c });
     if (j < 2) arrow(s, x + cw + 0.05, y + h / 2, x + cw + 0.4, y + h / 2, K.teal);
   });
 }
@@ -211,19 +211,20 @@ sec("Rozwiązanie");
   const s = slide("JASNY", "Segmentacja w trybie ACTIVE",
     "[0:50] W trybie ACTIVE segmentacja ma cztery kroki. Co sekundę biorę okno ostatnich pięciu sekund sygnału, czyli 100 próbek. Model przypisuje mu aktywność, więc dostaję etykietę na każdą sekundę. Takie etykiety czasem przeskakują, na przykład chód, bieg, chód, dlatego wygładzam je głosowaniem większościowym z 9 kolejnych sekund. Na końcu łączę kolejne sekundy z tą samą etykietą w sesje, a sesje krótsze niż 15 sekund doklejam do poprzedniej. Wynikiem jest sesja z typem aktywności, początkiem i końcem, którą zapisuję w historii użytkownika, w tabeli activity.");
   const steps = [["Okno 5 s", ""], ["Klasyfikacja", ""], ["Wygładzanie", ""], ["Sesje", "min. 15 s"]];
-  const gap = 0.4, cw = (W - 3 * gap) / 4, y = 1.75, h = 2.6;
+  const gap = 0.4, cw = (W - 3 * gap) / 4, h = 2.7, bh = 1.5, y = 4.05 - (h + 0.45 + bh) / 2;
   steps.forEach(([t, d], j) => {
     const x = M + j * (cw + gap);
     card(s, x, y, cw, h);
-    txt(s, String(j + 1), { x: x + 0.3, y: y + 0.3, w: 0.6, h: 0.5, fontSize: 24, bold: true, color: K.teal });
-    txt(s, t, { x: x + 0.25, y: y + 0.95, w: cw - 0.5, h: 0.55, fontSize: 22, bold: true, color: K.ink });
-    if (d) txt(s, d, { x: x + 0.25, y: y + 1.6, w: cw - 0.5, h: 0.85, fontSize: 18, color: K.body });
+    s.addShape(pres.shapes.OVAL, { x: x + cw / 2 - 0.42, y: y + 0.35, w: 0.84, h: 0.84, fill: { color: K.teal }, line: { color: K.teal } });
+    txt(s, String(j + 1), { x: x + cw / 2 - 0.42, y: y + 0.35, w: 0.84, h: 0.84, fontSize: 26, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    txt(s, t, { x: x + 0.15, y: y + 1.45, w: cw - 0.3, h: 0.55, fontSize: 24, bold: true, color: K.ink, align: "center" });
+    if (d) txt(s, d, { x: x + 0.15, y: y + 2.0, w: cw - 0.3, h: 0.45, fontSize: 20, color: K.body, align: "center" });
     if (j < 3) arrow(s, x + cw + 0.05, y + h / 2, x + cw + gap - 0.05, y + h / 2, K.teal);
   });
-  const by = 4.8;
-  card(s, M, by, W, 1.5, { fill: K.teal, line: K.teal });
-  txt(s, "Wynik: sesja = typ + początek + koniec", { x: M + 0.4, y: by + 0.22, w: W - 0.8, h: 0.5, fontSize: 24, bold: true, color: "FFFFFF" });
-  txt(s, "zapis w historii aktywności użytkownika", { x: M + 0.4, y: by + 0.82, w: W - 0.8, h: 0.45, fontSize: 18, color: "FFFFFF" });
+  const by = y + h + 0.45;
+  card(s, M, by, W, bh, { fill: K.teal, line: K.teal });
+  txt(s, "Wynik: sesja = typ + początek + koniec", { x: M + 0.4, y: by + 0.22, w: W - 0.8, h: 0.5, fontSize: 26, bold: true, color: "FFFFFF", align: "center" });
+  txt(s, "zapis w historii aktywności użytkownika", { x: M + 0.4, y: by + 0.82, w: W - 0.8, h: 0.45, fontSize: 20, color: "FFFFFF", align: "center" });
 }
 
 // ================= 7. Metoda eksperymentu =================
