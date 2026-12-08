@@ -227,6 +227,40 @@ sec("Rozwiązanie");
   txt(s, "zapis w historii aktywności użytkownika", { x: M + 0.4, y: by + 0.82, w: W - 0.8, h: 0.45, fontSize: 20, color: "FFFFFF", align: "center" });
 }
 
+// ================= 6c. Działanie aplikacji końcowej =================
+{
+  const s = slide("JASNY", "Jak działa aplikacja końcowa",
+    "[0:50] Tak będzie działać aplikacja końcowa, w zamkniętym cyklu. Krok pierwszy: wybudzenie. Telefon śpi, a czuwa tylko systemowy czujnik znaczącego ruchu. Krok drugi: próbkowanie. Usługa w tle włącza akcelerometr z częstotliwością 20 herców. Krok trzeci: segmentacja ruchu. Co sekundę działa model, wyniki są wygładzane i łączone w sesje. Krok czwarty: zapis sesji, czyli typu, początku i końca, najpierw lokalnie na telefonie, dzięki czemu aplikacja działa też bez sieci. Krok piąty: próba wysłania sesji na serwer. Jeśli nie ma połączenia, sesja czeka w kolejce i zostanie wysłana później. Krok szósty: powrót do snu. Po 10 sekundach bez ruchu akcelerometr się wyłącza, a czujnik znaczącego ruchu jest ponownie uzbrajany, więc cykl zaczyna się od nowa.");
+  const steps = [
+    ["Wybudzenie", "czujnik znaczącego ruchu"],
+    ["Próbkowanie", "akcelerometr 20 Hz w tle"],
+    ["Segmentacja ruchu", "model co 1 s"],
+    ["Zapis sesji", "lokalnie na telefonie"],
+    ["Próba wysłania", "bez sieci: ponowienie"],
+    ["Powrót do snu", "10 s bez ruchu"],
+  ];
+  const gap = 0.55, cw = (W - 2 * gap) / 3, h = 2.15, vgap = 0.6;
+  const y1 = 1.55, y2 = y1 + h + vgap;
+  const pos = (i) => i < 3 ? [M + i * (cw + gap), y1] : [M + (5 - i) * (cw + gap), y2]; // cykl zgodnie z ruchem wskazówek zegara
+  steps.forEach(([t, d], i) => {
+    const [x, y] = pos(i);
+    const hl = i === 2;
+    card(s, x, y, cw, h, hl ? { fill: K.tealLight, line: K.tealLight } : {});
+    s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: y + 0.28, w: 0.6, h: 0.6, fill: { color: K.teal }, line: { color: K.teal } });
+    txt(s, String(i + 1), { x: x + 0.3, y: y + 0.28, w: 0.6, h: 0.6, fontSize: 20, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    txt(s, t, { x: x + 0.3, y: y + 1.0, w: cw - 0.5, h: 0.5, fontSize: 22, bold: true, color: K.ink });
+    txt(s, d, { x: x + 0.3, y: y + 1.52, w: cw - 0.5, h: 0.45, fontSize: 18, color: K.body });
+  });
+  // strzałki: górny rząd w prawo, dolny w lewo, w dół po prawej, w górę po lewej
+  arrow(s, M + cw + 0.08, y1 + h / 2, M + cw + gap - 0.08, y1 + h / 2, K.teal);
+  arrow(s, M + 2 * cw + gap + 0.08, y1 + h / 2, M + 2 * (cw + gap) - 0.08, y1 + h / 2, K.teal);
+  arrow(s, M + 2 * (cw + gap) + cw / 2, y1 + h + 0.08, M + 2 * (cw + gap) + cw / 2, y2 - 0.08, K.teal);
+  arrow(s, M + 2 * (cw + gap) - 0.08, y2 + h / 2, M + 2 * cw + gap + 0.08, y2 + h / 2, K.teal);
+  arrow(s, M + cw + gap - 0.08, y2 + h / 2, M + cw + 0.08, y2 + h / 2, K.teal);
+  arrow(s, M + cw / 2, y2 - 0.08, M + cw / 2, y1 + h + 0.08, K.muted, true);
+  txt(s, "cykl od nowa", { x: M + cw / 2 + 0.15, y: y1 + h + 0.13, w: 2.0, h: 0.35, fontSize: 14, bold: true, color: K.muted });
+}
+
 // ================= 7. Metoda eksperymentu =================
 sec("Wyniki");
 {
