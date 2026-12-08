@@ -181,10 +181,6 @@ sec("Rozwiązanie");
     txt(s, d, { x: x + 0.35, y: y + 1.85, w: cw - 0.7, h: 0.9, fontSize: 18, color: K.body });
     if (j < 2) arrow(s, x + cw + 0.05, y + h / 2, x + cw + 0.4, y + h / 2, K.teal);
   });
-  const by = 5.05;
-  card(s, M, by, W, 1.4, { fill: K.tealLight, line: K.tealLight });
-  txt(s, "Do poprawy przed nagraniami", { x: M + 0.4, y: by + 0.2, w: W - 0.8, h: 0.45, fontSize: 20, bold: true, color: K.tealDark });
-  txt(s, "znacznik czasu z czujnika  ·  stałe próbkowanie 20 Hz", { x: M + 0.4, y: by + 0.75, w: W - 0.8, h: 0.45, fontSize: 18, color: K.tealDark });
 }
 
 // ================= 6a. Tryby pracy =================
@@ -214,14 +210,14 @@ sec("Rozwiązanie");
 {
   const s = slide("JASNY", "Segmentacja w trybie ACTIVE",
     "[0:50] W trybie ACTIVE segmentacja ma cztery kroki. Co sekundę biorę okno ostatnich pięciu sekund sygnału, czyli 100 próbek. Model przypisuje mu aktywność, więc dostaję etykietę na każdą sekundę. Takie etykiety czasem przeskakują, na przykład chód, bieg, chód, dlatego wygładzam je głosowaniem większościowym z 9 kolejnych sekund. Na końcu łączę kolejne sekundy z tą samą etykietą w sesje, a sesje krótsze niż 15 sekund doklejam do poprzedniej. Wynikiem jest sesja z typem aktywności, początkiem i końcem, którą zapisuję w historii użytkownika, w tabeli activity.");
-  const steps = [["Okno 5 s", "co 1 s"], ["Klasyfikacja", "etykieta na sekundę"], ["Wygładzanie", "głosowanie z 9 s"], ["Sesje", "min. 15 s"]];
+  const steps = [["Okno 5 s", ""], ["Klasyfikacja", ""], ["Wygładzanie", ""], ["Sesje", "min. 15 s"]];
   const gap = 0.4, cw = (W - 3 * gap) / 4, y = 1.75, h = 2.6;
   steps.forEach(([t, d], j) => {
     const x = M + j * (cw + gap);
     card(s, x, y, cw, h);
     txt(s, String(j + 1), { x: x + 0.3, y: y + 0.3, w: 0.6, h: 0.5, fontSize: 24, bold: true, color: K.teal });
     txt(s, t, { x: x + 0.25, y: y + 0.95, w: cw - 0.5, h: 0.55, fontSize: 22, bold: true, color: K.ink });
-    txt(s, d, { x: x + 0.25, y: y + 1.6, w: cw - 0.5, h: 0.85, fontSize: 18, color: K.body });
+    if (d) txt(s, d, { x: x + 0.25, y: y + 1.6, w: cw - 0.5, h: 0.85, fontSize: 18, color: K.body });
     if (j < 3) arrow(s, x + cw + 0.05, y + h / 2, x + cw + gap - 0.05, y + h / 2, K.teal);
   });
   const by = 4.8;
@@ -269,7 +265,7 @@ sec("Wyniki");
   const u43 = g("43 cechy (Kwapisz) | user"), u83 = g("Cechy rozszerzone | user");
   const s = slide("JASNY", "Wyniki modelu bazowego",
     `[0:50] Porównuję się z artykułem Kwapisza na tym samym zbiorze i tym samym, losowym podziale danych. Najlepszy model w artykule, perceptron wielowarstwowy, osiągnął 91,7 procent dla sześciu klas. Gradient Boosting na tych samych 43 cechach daje ${fmt(r43)} procent, a z cechami rozszerzonymi do 83 ${fmt(r83)} procent. Ale ten podział jest zbyt optymistyczny, bo okna tej samej osoby są w treningu i w teście. Gdy testuję na osobach spoza treningu, wyniki spadają do ${fmt(u43)} i ${fmt(u83)} procent. Te liczby są miarodajne dla aplikacji, bo będzie ona działać u nowych osób. Wartość z artykułu warto sprawdzić w jego tabeli wyników.`);
-  txt(s, "Dokładność, 6 klas, walidacja losowa (jak w artykule)", { x: M, y: 1.5, w: 7.6, h: 0.4, fontSize: 16, bold: true, color: K.muted });
+  txt(s, "Dokładność, 6 klas, walidacja losowa", { x: M, y: 1.5, w: 7.6, h: 0.4, fontSize: 16, bold: true, color: K.muted });
   s.addChart(pres.charts.BAR, [{ name: "Dokładność", labels: ["Kwapisz 2011\n(MLP, 43 cechy)", "Nasze GB\n43 cechy", "Nasze GB\n83 cechy"], values: [91.7, +r43.toFixed(1), +r83.toFixed(1)] }], {
     x: M, y: 1.95, w: 7.1, h: 4.6, barDir: "col", barGapWidthPct: 45,
     chartColors: [K.gray, K.tealMid, K.teal],
@@ -285,7 +281,7 @@ sec("Wyniki");
   txt(s, "GB: 43 → 83 cechy", { x: rx + 0.35, y: 3.0, w: rw - 0.7, h: 0.4, fontSize: 16, color: K.tealDark });
   card(s, rx, 4.1, rw, 2.35);
   txt(s, `−${fmt(r83 - u83, 0)}…${fmt(r43 - u43, 0)} p.p.`, { x: rx + 0.35, y: 4.35, w: rw - 0.7, h: 0.7, fontSize: 34, bold: true, color: K.teal });
-  txt(s, "spadek względem walidacji losowej: ta zawyża wynik", { x: rx + 0.35, y: 5.15, w: rw - 0.7, h: 0.9, fontSize: 16, color: K.body });
+  txt(s, "spadek względem walidacji losowej", { x: rx + 0.35, y: 5.15, w: rw - 0.7, h: 0.9, fontSize: 16, color: K.body });
   source(s, "GB: Gradient Boosting; okno 10 s; [8] Kwapisz i in. 2011");
 }
 
@@ -371,23 +367,31 @@ sec("Wyniki");
 // ================= 11. Weryfikacja =================
 sec("Weryfikacja i wnioski");
 {
-  const s = slide("JASNY", "Sposób weryfikacji",
-    "[0:45] Weryfikację prowadzę na trzech poziomach. Klasyfikację oceniam dokładnością, makro-F1 i macierzą pomyłek, zawsze z walidacją po osobach, i porównuję z artykułem Kwapisza na tym samym zbiorze, a model CNN z pracami Zhao i Mekruksavanicha. Segmentację oceniam IoU sesji, błędem granic i błędem łącznego czasu: dziś w symulacji, a docelowo na nagraniach, w których uczestnik zapisuje początek i koniec aktywności stoperem. Na telefonie zmierzę czas predykcji, rozmiar modelu i zużycie baterii w trybie ciągłym i wyzwalanym. Na końcu test z kilkoma osobami według stałego scenariusza i ankieta użyteczności SUS.");
-  const H = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: K.ink }, fontSize: 14, valign: "middle" } });
-  const st = (t, kind) => ({ text: t, options: { bold: true, align: "center", valign: "middle", fontSize: 13,
-    color: kind === "done" ? "FFFFFF" : (kind === "wip" ? K.tealDark : K.muted), fill: { color: kind === "done" ? K.teal : (kind === "wip" ? K.tealLight : K.sand) } } });
-  const c = (t, b) => ({ text: t, options: { fontSize: 13, color: b ? K.ink : K.body, bold: !!b, valign: "middle", fill: { color: K.card } } });
-  const rows = [
-    [H("Co sprawdzam"), H("Metoda i miary"), H("Porównanie"), { text: "Stan", options: { ...H("").options, align: "center" } }],
-    [c("Klasyfikacja", 1), c("dokładność, makro-F1, macierz pomyłek; walidacja po osobach"), c("Kwapisz i in. [8] na tym samym zbiorze"), st("wykonane", "done")],
-    [c("Model docelowy", 1), c("1D-CNN i równoległy CNN wobec modelu bazowego"), c("Zhao [1], Mekruksavanich i in. [2]"), st("planowane", "plan")],
-    [c("Segmentacja", 1), c("IoU sesji, błąd granic, błąd łącznego czasu"), c("symulacja na WISDM; nagrania ze stoperem"), st("symulacja", "wip")],
-    [c("Działanie na telefonie", 1), c("czas predykcji, rozmiar modelu, zużycie baterii"), c("tryb ciągły wobec wyzwalanego"), st("planowane", "plan")],
-    [c("Testy z użytkownikami", 1), c("3–6 osób, scenariusz: chód, bieg, przerwa, rower; ankieta SUS"), c("wyniki z WISDM i z literatury"), st("planowane", "plan")],
+  const uGB = base.results["Cechy rozszerzone | user"]["Gradient Boosting"];
+  const s = slide("JASNY", "Testowanie i weryfikacja wyników",
+    `[0:45] Weryfikację dzielę na dwie części. Aplikację i serwer sprawdzam testami jednostkowymi. Po stronie serwera to testy pytest z klientem testowym FastAPI: rejestracja, logowanie, odświeżanie tokenów i walidacja przesyłanych nagrań. Po stronie aplikacji to testy JUnit dla logiki, na przykład ViewModeli i repozytoriów. Model weryfikuję przez porównanie z modelem bazowym, czyli baseline, na tych samych oznaczonych danych z badań, czyli na zbiorze WISDM, a później na własnych nagraniach. Patrzę na dokładność i makro-F1, liczone na osobach spoza treningu. Punktem odniesienia jest Gradient Boosting: ${fmt(uGB.acc)} procent dokładności i ${fmt(uGB.f1)} procent F1. Nowy model, na przykład CNN, ma sens tylko wtedy, gdy ten wynik poprawi.`);
+  const cw = (W - 0.4) / 2, y = 1.6, h = 3.75;
+  const cols = [
+    { head: "Aplikacja i serwer", big: "Testy jednostkowe", items: [["Serwer", "pytest: logowanie, tokeny, walidacja danych"], ["Aplikacja", "JUnit: logika aplikacji"]], hl: false },
+    { head: "Model", big: "Porównanie z baseline", items: [["Dane", "oznaczone dane z badań (WISDM [8])"], ["Miary", "accuracy i F1, test na nowych osobach"]], hl: true },
   ];
-  s.addTable(rows, { x: M, y: 1.6, w: W, colW: [2.6, 4.35, 3.25, 1.35], rowH: [0.5, 0.78, 0.78, 0.78, 0.78, 0.78], fontFace: FONT,
-    border: { type: "solid", pt: 1, color: K.border }, margin: [0.06, 0.12, 0.06, 0.12] });
-  source(s, "[1] Zhao 2024; [2] Mekruksavanich i in. 2024; [8] Kwapisz i in. 2011");
+  cols.forEach((c, i) => {
+    const x = M + i * (cw + 0.4);
+    card(s, x, y, cw, h, c.hl ? { fill: K.tealLight, line: K.tealLight } : {});
+    const ink = c.hl ? K.tealDark : K.ink;
+    txt(s, c.head.toUpperCase(), { x: x + 0.4, y: y + 0.3, w: cw - 0.8, h: 0.3, fontSize: 14, bold: true, color: K.teal });
+    txt(s, c.big, { x: x + 0.4, y: y + 0.7, w: cw - 0.8, h: 0.55, fontSize: 24, bold: true, color: ink });
+    c.items.forEach(([k, v], j) => {
+      const iy = y + 1.55 + j * 1.0;
+      txt(s, k, { x: x + 0.4, y: iy, w: cw - 0.8, h: 0.35, fontSize: 18, bold: true, color: ink });
+      txt(s, v, { x: x + 0.4, y: iy + 0.38, w: cw - 0.8, h: 0.4, fontSize: 17, color: c.hl ? K.tealDark : K.body });
+    });
+  });
+  const by = 5.6;
+  card(s, M, by, W, 0.95, { fill: K.teal, line: K.teal });
+  txt(s, [{ text: "Punkt odniesienia: ", options: { bold: true } }, { text: `Gradient Boosting, ${fmt(uGB.acc)}% accuracy, ${fmt(uGB.f1)}% F1 (6 klas, nowe osoby)` }],
+    { x: M + 0.4, y: by, w: W - 0.8, h: 0.95, fontSize: 18, color: "FFFFFF", valign: "middle" });
+  source(s, "[8] Kwapisz i in. 2011 (WISDM v1.1)");
 }
 
 // ================= 12. Wnioski i plan =================
