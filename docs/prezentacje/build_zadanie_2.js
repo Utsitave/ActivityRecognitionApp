@@ -110,33 +110,25 @@ sec("Wstęp");
   });
 }
 
-// ================= 3. Wymagania i ograniczenia =================
+// ================= 3. Wymagania i założenia =================
 {
-  const s = slide("JASNY", "Wymagania i ograniczenia",
-    "[0:40] Wymagania wynikają z tematu: rozpoznanie typu aktywności, wyznaczenie jej początku i końca, historia na serwerze, model z Pythona wdrożony w aplikacji i testy z kilkoma użytkownikami. Ograniczenia przyjąłem po poprzedniej prezentacji: telefon w kieszeni spodni, na razie tylko akcelerometr, model działa na telefonie, a monitoring ma być ciągły przy ograniczonej baterii. Do tego w testach będzie niewiele osób, co wpływa na sposób oceny modelu.");
+  const s = slide("JASNY", "Wymagania i założenia",
+    "[0:35] Wymagania wynikają z tematu pracy: aplikacja rozpoznaje aktywność, wyznacza zakres czasowy jej wykonywania, przechowuje historię na serwerze i może działać bez dostępu do sieci. Założenia przyjąłem, żeby zawęzić problem. Telefon jest w kieszeni spodni, a dane pochodzą tylko z akcelerometru. Sygnał próbkuję ze stałą częstotliwością 20 herców, tak jak w zbiorze WISDM, więc model można trenować na publicznych danych. Zakładam też, że aktywność trwa co najmniej 15 sekund: krótsze fragmenty traktuję jako szum i doklejam do sąsiedniej sesji.");
   const blocks = [
-    ["Wymagania z tematu pracy", [
-      ["Typ aktywności", "schody, chód, spoczynek, bieg, rower"],
-      ["Zakres czasowy", "początek, koniec i czas trwania sesji"],
-      ["Historia na serwerze", "przechowywanie i analiza aktywności"],
-      ["Model w Pythonie", "wdrożony w aplikacji, testy z kilkoma osobami"]]],
-    ["Ograniczenia i założenia", [
-      ["Telefon w kieszeni spodni", "jedno, ustalone położenie urządzenia"],
-      ["Tylko akcelerometr", "żyroskop ewentualnie jako późniejszy eksperyment"],
-      ["Model na telefonie", "działanie bez sieci, mały rozmiar, niskie opóźnienie"],
-      ["Ciągły monitoring", "ograniczona bateria, niewielu użytkowników testowych"]]],
+    ["Wymagania", ["Rozpoznawanie aktywności", "Zakres czasowy wykonywania aktywności", "Historia na serwerze", "Możliwość działania offline"]],
+    ["Założenia", ["Telefon w kieszeni spodni", "Tylko akcelerometr", "Próbkowanie 20 Hz", "Aktywność trwa min. 15 s"]],
   ];
   const cw = (W - 0.3) / 2;
   blocks.forEach(([head, rows], i) => {
     const x = M + i * (cw + 0.3), y = 1.6, h = 4.9;
     card(s, x, y, cw, h, { fill: i ? K.tealLight : K.card, line: i ? K.tealLight : K.border });
-    txt(s, head, { x: x + 0.35, y: y + 0.3, w: cw - 0.7, h: 0.4, fontSize: 20, bold: true, color: i ? K.tealDark : K.ink });
-    rows.forEach(([t, d], j) => {
-      const ry = y + 1.0 + j * 0.95;
-      s.addShape(pres.shapes.OVAL, { x: x + 0.35, y: ry + 0.04, w: 0.42, h: 0.42, fill: { color: i ? K.tealDark : K.teal }, line: { color: i ? K.tealDark : K.teal } });
-      txt(s, String(j + 1), { x: x + 0.35, y: ry + 0.04, w: 0.42, h: 0.42, fontSize: 14, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-      txt(s, t, { x: x + 0.95, y: ry, w: cw - 1.3, h: 0.32, fontSize: 16, bold: true, color: K.ink });
-      txt(s, d, { x: x + 0.95, y: ry + 0.34, w: cw - 1.3, h: 0.32, fontSize: 15, color: K.body });
+    txt(s, head, { x: x + 0.4, y: y + 0.35, w: cw - 0.8, h: 0.5, fontSize: 24, bold: true, color: i ? K.tealDark : K.ink });
+    rows.forEach((t, j) => {
+      const ry = y + 1.2 + j * 0.88;
+      const c = i ? K.tealDark : K.teal;
+      s.addShape(pres.shapes.OVAL, { x: x + 0.4, y: ry, w: 0.5, h: 0.5, fill: { color: c }, line: { color: c } });
+      txt(s, String(j + 1), { x: x + 0.4, y: ry, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+      txt(s, t, { x: x + 1.1, y: ry - 0.1, w: cw - 1.4, h: 0.7, fontSize: 20, bold: true, color: K.ink, valign: "middle" });
     });
   });
 }
@@ -148,7 +140,7 @@ sec("Rozwiązanie");
     "[1:00] System ma cztery części. Aplikacja na Androida w Kotlinie z interfejsem Jetpack Compose zbiera dane z akcelerometru, a docelowo będzie też uruchamiać model i działać w tle. Komunikuje się przez HTTPS z serwerem FastAPI, który uwierzytelnia użytkownika tokenami JWT i waliduje dane biblioteką Pydantic. Serwer zapisuje konta, aktywności i nagrania z czujnika w bazie SQLite. Czwarta część to model uczenia maszynowego w Pythonie: dziś scikit-learn, docelowo TensorFlow. Model trenuję na nagraniach z bazy i zbiorze WISDM, a potem eksportuję do TensorFlow Lite i przenoszę na telefon. Strzałki przerywane oznaczają elementy zaplanowane.");
   const bw = 3.35, bh = 2.15, y = 1.75, gap = (W - 3 * bw) / 2;
   const boxes = [
-    ["Telefon", "Android · Kotlin", "zbieranie danych\ndocelowo: model w tle"],
+    ["Telefon", "Android", "zbieranie danych\ndocelowo: model w tle"],
     ["Serwer", "FastAPI · Python", "konta i tokeny JWT\nnagrania i historia"],
     ["Baza danych", "SQLite", "użytkownicy\naktywności, nagrania"],
   ];
@@ -172,83 +164,70 @@ sec("Rozwiązanie");
   txt(s, "model na telefon", { x: px + 0.15, y: y + bh + 0.3, w: 2.5, h: 0.35, fontSize: 14, bold: true, color: K.tealDark });
   arrow(s, dx, y + bh, dx, my, K.tealDark);
   txt(s, "dane do treningu", { x: dx - 2.45, y: y + bh + 0.3, w: 2.3, h: 0.35, fontSize: 14, bold: true, color: K.tealDark, align: "right" });
-  source(s, "Strzałka przerywana: element zaplanowany");
 }
 
 // ================= 5. Aplikacja – etap 1 =================
 {
   const s = slide("JASNY", "Etap 1: aplikacja do zbierania danych",
-    "[1:00] Pierwszy etap jest gotowy. Użytkownik loguje się w aplikacji, wybiera etykietę aktywności, na przykład bieg, i uruchamia nagrywanie. Aplikacja czyta akcelerometr z częstotliwością około 50 herców, a po zatrzymaniu wysyła całe nagranie z etykietą do serwera. Serwer sprawdza token, waliduje dane i zapisuje je w tabeli sensor_windows. Tokeny dostępu są ważne 15 minut, a tokeny odświeżania 7 dni i są wymieniane przy każdym użyciu. Przed zbieraniem danych od innych osób muszę poprawić dwie rzeczy: znacznik czasu ma pochodzić z czujnika, a nie z zegara systemowego, i próbkowanie trzeba ujednolicić do 20 herców, jak w zbiorze WISDM.");
-  const steps = [
-    ["Logowanie", "konto i token JWT, automatyczne odświeżanie"],
-    ["Wybór etykiety", "chód, bieg, rower, siedzenie, stanie, inne"],
-    ["Nagrywanie", "akcelerometr x, y, z ze znacznikiem czasu"],
-    ["Wysyłka", "POST /data/sensor: etykieta i lista próbek"],
-    ["Zapis", "tabela sensor_windows, eksport do Pythona"],
-  ];
-  const lx = M, lw = 6.9, y0 = 1.6, rh = 0.9;
+    "[0:45] Pierwszy etap jest gotowy. Użytkownik loguje się, wybiera aktywność, na przykład bieg, i naciska start. Aplikacja nagrywa akcelerometr: trzy osie i znacznik czasu, obecnie około 50 razy na sekundę. Po zatrzymaniu całe nagranie z etykietą trafia na serwer FastAPI, który sprawdza token JWT, waliduje dane i zapisuje je w bazie. Tokeny dostępu są ważne 15 minut, a tokeny odświeżania 7 dni. Przed nagraniami innych osób poprawię dwie rzeczy: znacznik czasu będzie brany z czujnika zamiast z zegara systemowego, a próbkowanie ustawię na stałe 20 herców, jak w WISDM.");
+  const steps = [["Wybór etykiety", "np. bieg, chód, rower"], ["Nagrywanie", "akcelerometr: osie x, y, z"], ["Wysyłka", "nagranie z etykietą trafia do bazy"]];
+  const cw = (W - 2 * 0.45) / 3, y = 1.75, h = 2.95;
   steps.forEach(([t, d], j) => {
-    const y = y0 + j * (rh + 0.12);
-    card(s, lx, y, lw, rh);
-    s.addShape(pres.shapes.OVAL, { x: lx + 0.25, y: y + 0.2, w: 0.5, h: 0.5, fill: { color: K.teal }, line: { color: K.teal } });
-    txt(s, String(j + 1), { x: lx + 0.25, y: y + 0.2, w: 0.5, h: 0.5, fontSize: 16, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-    txt(s, t, { x: lx + 1.0, y: y + 0.12, w: 2.0, h: 0.66, fontSize: 17, bold: true, color: K.ink, valign: "middle" });
-    txt(s, d, { x: lx + 3.0, y: y + 0.12, w: lw - 3.2, h: 0.66, fontSize: 15, color: K.body, valign: "middle" });
+    const x = M + j * (cw + 0.45);
+    card(s, x, y, cw, h);
+    s.addShape(pres.shapes.OVAL, { x: x + 0.35, y: y + 0.35, w: 0.7, h: 0.7, fill: { color: K.teal }, line: { color: K.teal } });
+    txt(s, String(j + 1), { x: x + 0.35, y: y + 0.35, w: 0.7, h: 0.7, fontSize: 24, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+    txt(s, t, { x: x + 0.35, y: y + 1.25, w: cw - 0.7, h: 0.45, fontSize: 22, bold: true, color: K.ink });
+    txt(s, d, { x: x + 0.35, y: y + 1.85, w: cw - 0.7, h: 0.9, fontSize: 18, color: K.body });
+    if (j < 2) arrow(s, x + cw + 0.05, y + h / 2, x + cw + 0.4, y + h / 2, K.teal);
   });
-  const rx = M + lw + 0.4, rw = W - lw - 0.4;
-  const stats = [["~50 Hz", "próbkowanie akcelerometru (SENSOR_DELAY_GAME)"], ["15 min / 7 dni", "ważność tokenu dostępu / odświeżania"]];
-  stats.forEach(([v, l], j) => {
-    const y = y0 + j * 1.42;
-    card(s, rx, y, rw, 1.3);
-    txt(s, v, { x: rx + 0.3, y: y + 0.15, w: rw - 0.6, h: 0.6, fontSize: 30, bold: true, color: K.teal });
-    txt(s, l, { x: rx + 0.3, y: y + 0.78, w: rw - 0.6, h: 0.4, fontSize: 13, color: K.body });
-  });
-  const ty = y0 + 2.84, th = 5 * (rh + 0.12) - 0.12 - 2.84;
-  card(s, rx, ty, rw, th, { fill: K.tealLight, line: K.tealLight });
-  txt(s, "Do poprawy przed nagraniami", { x: rx + 0.3, y: ty + 0.2, w: rw - 0.6, h: 0.35, fontSize: 15, bold: true, color: K.tealDark });
-  txt(s, [
-    { text: "Znacznik czasu z czujnika (event.timestamp)", options: { bullet: { indent: 14 }, breakLine: true } },
-    { text: "Stałe 20 Hz, jak w WISDM", options: { bullet: { indent: 14 }, breakLine: true } },
-    { text: "Etykiety zgodne z klasami docelowymi", options: { bullet: { indent: 14 } } },
-  ], { x: rx + 0.3, y: ty + 0.62, w: rw - 0.6, h: th - 0.75, fontSize: 14, color: K.tealDark, paraSpaceAfter: 4 });
+  const by = 5.05;
+  card(s, M, by, W, 1.4, { fill: K.tealLight, line: K.tealLight });
+  txt(s, "Do poprawy przed nagraniami", { x: M + 0.4, y: by + 0.2, w: W - 0.8, h: 0.45, fontSize: 20, bold: true, color: K.tealDark });
+  txt(s, "znacznik czasu z czujnika  ·  stałe próbkowanie 20 Hz", { x: M + 0.4, y: by + 0.75, w: W - 0.8, h: 0.45, fontSize: 18, color: K.tealDark });
 }
 
-// ================= 6. Podejście do segmentacji =================
+// ================= 6a. Tryby pracy =================
 {
-  const s = slide("JASNY", "Podejście do segmentacji aktywności w czasie",
-    "[1:15] Temat wymaga nie tylko rozpoznania typu aktywności, ale też jej zakresu czasowego, czyli segmentacji. Zaproponowałem dwa poziomy. Pierwszy to automat stanów oszczędzający energię: w trybie uśpienia działa tylko czujnik znaczącego ruchu, a po wykryciu ruchu włącza się akcelerometr i model. Gdy przez 10 sekund odchylenie standardowe modułu przyspieszenia jest niskie, aplikacja wraca do uśpienia. Drugi poziom to potok w trybie aktywnym: co sekundę klasyfikuję okno pięciosekundowe, wygładzam wyniki filtrem modalnym z dziewięciu kolejnych predykcji, a następnie scalam je w sesje i usuwam sesje krótsze niż 15 sekund. Wynikiem są sesje z typem, początkiem i końcem, które trafiają do tabeli activity.");
-  // automat stanów
-  const y = 1.6, bw = 3.3, bh = 1.35;
-  const sx = M, ax = M + W - bw;
-  card(s, sx, y, bw, bh, { fill: K.sand, line: K.sand });
-  txt(s, "SLEEP", { x: sx + 0.3, y: y + 0.2, w: bw - 0.6, h: 0.35, fontSize: 18, bold: true, color: K.ink });
-  txt(s, "tylko czujnik znaczącego ruchu; brak modelu", { x: sx + 0.3, y: y + 0.6, w: bw - 0.6, h: 0.6, fontSize: 13, color: K.body });
+  const s = slide("JASNY", "Tryby pracy: SLEEP i ACTIVE",
+    "[0:50] Aplikacja ma działać ciągle, ale nie może cały czas czytać akcelerometru, bo rozładuje baterię. Dlatego ma dwa tryby. W trybie SLEEP akcelerometr jest wyłączony, a czuwa tylko systemowy czujnik znaczącego ruchu Androida, TYPE_SIGNIFICANT_MOTION. Według dokumentacji zgłasza on ruch, który może zmienić położenie użytkownika, na przykład chód, rower albo jazdę samochodem, i po zgłoszeniu sam się wyłącza. Po takim zdarzeniu włączam akcelerometr i przez kilka sekund sprawdzam, czy ruch jest prawdziwy: odchylenie standardowe modułu przyspieszenia musi przekroczyć 1 metr na sekundę kwadrat. Jeśli tak, przechodzę w tryb ACTIVE, w którym co sekundę działa model. Gdy przez 10 sekund ruch ustaje, zamykam sesję, wyłączam akcelerometr i ponownie uzbrajam czujnik znaczącego ruchu przez requestTriggerSensor. Ograniczenia: dokumentacja nie podaje opóźnienia czujnika, więc pierwsze sekundy aktywności mogą przepaść, a ćwiczenia w miejscu mogą go nie wybudzić. Zmierzę to w etapie 3. W symulacji na WISDM wejście do trybu ACTIVE modelowałem samym progiem odchylenia standardowego, bo zbiór nie zawiera zdarzeń tego czujnika.");
+  const bw = 4.0, bh = 2.3, y = 1.8, ax = M + W - bw;
+  card(s, M, y, bw, bh, { fill: K.sand, line: K.sand });
+  txt(s, "SLEEP", { x: M + 0.4, y: y + 0.3, w: bw - 0.8, h: 0.6, fontSize: 30, bold: true, color: K.ink });
+  txt(s, "akcelerometr wyłączony\nczuwa tylko czujnik ruchu", { x: M + 0.4, y: y + 1.1, w: bw - 0.8, h: 0.9, fontSize: 18, color: K.body });
   card(s, ax, y, bw, bh, { fill: K.teal, line: K.teal });
-  txt(s, "ACTIVE", { x: ax + 0.3, y: y + 0.2, w: bw - 0.6, h: 0.35, fontSize: 18, bold: true, color: "FFFFFF" });
-  txt(s, "akcelerometr 20 Hz i klasyfikacja co 1 s", { x: ax + 0.3, y: y + 0.6, w: bw - 0.6, h: 0.6, fontSize: 13, color: "FFFFFF" });
-  arrow(s, sx + bw, y + 0.42, ax, y + 0.42, K.teal);
-  txt(s, "wykryto ruch (odch. std |a| > 1,0 m/s²)", { x: sx + bw, y: y + 0.05, w: ax - sx - bw, h: 0.3, fontSize: 13, color: K.ink, align: "center" });
-  arrow(s, ax, y + 0.95, sx + bw, y + 0.95, K.muted);
-  txt(s, "10 s bezruchu (odch. std |a| < 0,6 m/s²)", { x: sx + bw, y: y + 1.02, w: ax - sx - bw, h: 0.3, fontSize: 13, color: K.ink, align: "center" });
-  // potok
-  const py = 3.45;
-  txt(s, "Potok w trybie ACTIVE", { x: M, y: py, w: 5, h: 0.35, fontSize: 16, bold: true, color: K.ink });
-  const steps = [["Okno 5 s", "krok 1 s, x, y, z"], ["Klasyfikacja", "Random Forest, docelowo CNN"], ["Filtr modalny", "głosowanie z 9 predykcji"], ["Scalanie w sesje", "usuwanie sesji < 15 s"], ["Zapis sesji", "typ, start, stop → activity"]];
-  const sw = (W - 4 * 0.3) / 5;
+  txt(s, "ACTIVE", { x: ax + 0.4, y: y + 0.3, w: bw - 0.8, h: 0.6, fontSize: 30, bold: true, color: "FFFFFF" });
+  txt(s, "akcelerometr 20 Hz\nmodel co 1 s", { x: ax + 0.4, y: y + 1.1, w: bw - 0.8, h: 0.9, fontSize: 18, color: "FFFFFF" });
+  const gx = M + bw, gw = ax - gx;
+  arrow(s, gx + 0.15, y + 0.75, ax - 0.15, y + 0.75, K.teal);
+  txt(s, "wykryto ruch", { x: gx, y: y + 0.2, w: gw, h: 0.45, fontSize: 20, bold: true, color: K.ink, align: "center" });
+  arrow(s, ax - 0.15, y + 1.55, gx + 0.15, y + 1.55, K.muted);
+  txt(s, "10 s bez ruchu", { x: gx, y: y + 1.68, w: gw, h: 0.45, fontSize: 20, bold: true, color: K.ink, align: "center" });
+  const by = 4.75;
+  card(s, M, by, W, 1.55, { fill: K.tealLight, line: K.tealLight });
+  txt(s, "Wybudzenie: czujnik systemowy Androida", { x: M + 0.4, y: by + 0.22, w: W - 0.8, h: 0.45, fontSize: 20, bold: true, color: K.tealDark });
+  txt(s, "TYPE_SIGNIFICANT_MOTION, potem potwierdzenie ruchu akcelerometrem", { x: M + 0.4, y: by + 0.8, w: W - 0.8, h: 0.45, fontSize: 18, color: K.tealDark });
+  source(s, "Android Developers: Motion sensors, „Use the significant motion sensor”");
+}
+
+// ================= 6b. Segmentacja =================
+{
+  const s = slide("JASNY", "Segmentacja w trybie ACTIVE",
+    "[0:50] W trybie ACTIVE segmentacja ma cztery kroki. Co sekundę biorę okno ostatnich pięciu sekund sygnału, czyli 100 próbek. Model przypisuje mu aktywność, więc dostaję etykietę na każdą sekundę. Takie etykiety czasem przeskakują, na przykład chód, bieg, chód, dlatego wygładzam je głosowaniem większościowym z 9 kolejnych sekund. Na końcu łączę kolejne sekundy z tą samą etykietą w sesje, a sesje krótsze niż 15 sekund doklejam do poprzedniej. Wynikiem jest sesja z typem aktywności, początkiem i końcem, którą zapisuję w historii użytkownika, w tabeli activity.");
+  const steps = [["Okno 5 s", "co 1 s"], ["Klasyfikacja", "etykieta na sekundę"], ["Wygładzanie", "głosowanie z 9 s"], ["Sesje", "min. 15 s"]];
+  const gap = 0.4, cw = (W - 3 * gap) / 4, y = 1.75, h = 2.6;
   steps.forEach(([t, d], j) => {
-    const x = M + j * (sw + 0.3);
-    card(s, x, py + 0.5, sw, 1.35);
-    txt(s, String(j + 1), { x: x + 0.2, y: py + 0.62, w: 0.4, h: 0.3, fontSize: 13, bold: true, color: K.teal });
-    txt(s, t, { x: x + 0.2, y: py + 0.9, w: sw - 0.4, h: 0.35, fontSize: 15, bold: true, color: K.ink });
-    txt(s, d, { x: x + 0.2, y: py + 1.27, w: sw - 0.4, h: 0.5, fontSize: 12, color: K.body });
-    if (j < 4) arrow(s, x + sw, py + 1.17, x + sw + 0.3, py + 1.17, K.teal);
+    const x = M + j * (cw + gap);
+    card(s, x, y, cw, h);
+    txt(s, String(j + 1), { x: x + 0.3, y: y + 0.3, w: 0.6, h: 0.5, fontSize: 24, bold: true, color: K.teal });
+    txt(s, t, { x: x + 0.25, y: y + 0.95, w: cw - 0.5, h: 0.55, fontSize: 22, bold: true, color: K.ink });
+    txt(s, d, { x: x + 0.25, y: y + 1.6, w: cw - 0.5, h: 0.85, fontSize: 18, color: K.body });
+    if (j < 3) arrow(s, x + cw + 0.05, y + h / 2, x + cw + gap - 0.05, y + h / 2, K.teal);
   });
-  // decyzja
-  const dy = 5.65;
-  card(s, M, dy, W, 0.85, { fill: K.tealLight, line: K.tealLight });
-  txt(s, [{ text: "Wynik: ", options: { bold: true } }, { text: "sesje aktywności z typem, początkiem i końcem. Parametry dobrane na danych WISDM; do weryfikacji na własnych nagraniach." }],
-    { x: M + 0.3, y: dy, w: W - 0.6, h: 0.85, fontSize: 15, color: K.tealDark, valign: "middle" });
-  source(s, "Android Developers: Motion sensors (TYPE_SIGNIFICANT_MOTION); parametry: ml/segmentation_demo.py");
+  const by = 4.8;
+  card(s, M, by, W, 1.5, { fill: K.teal, line: K.teal });
+  txt(s, "Wynik: sesja = typ + początek + koniec", { x: M + 0.4, y: by + 0.22, w: W - 0.8, h: 0.5, fontSize: 24, bold: true, color: "FFFFFF" });
+  txt(s, "zapis w historii aktywności użytkownika", { x: M + 0.4, y: by + 0.82, w: W - 0.8, h: 0.45, fontSize: 18, color: "FFFFFF" });
 }
 
 // ================= 7. Metoda eksperymentu =================
@@ -285,40 +264,29 @@ sec("Wyniki");
 
 // ================= 8. Wyniki baseline – wykres =================
 {
+  const g = (k) => base.results[k]["Gradient Boosting"].acc;
+  const r43 = g("43 cechy (Kwapisz) | random"), r83 = g("Cechy rozszerzone | random");
+  const u43 = g("43 cechy (Kwapisz) | user"), u83 = g("Cechy rozszerzone | user");
   const s = slide("JASNY", "Wyniki modelu bazowego",
-    `[1:15] Wykres pokazuje dokładność dla sześciu klas. Szare słupki to wyniki z artykułu Kwapisza. Przy tym samym, losowym protokole odtworzyłem je, a nawet przekroczyłem: perceptron wielowarstwowy ma ${fmt(base.results["43 cechy (Kwapisz) | random"]["MLP"].acc)} procent wobec 91,7 w artykule. Gdy jednak testuję na osobach spoza treningu, dokładność spada o 7 do 15 punktów procentowych. To pokazuje, że wyniki z losowym podziałem są zawyżone. Rozszerzone cechy dają kolejne 4 do 6 punktów. Najlepszy wynik po osobach to ${fmt(base.results["Cechy rozszerzone | user"]["Gradient Boosting"].acc)} procent dla Gradient Boosting, a Random Forest jest niewiele gorszy. Wartości z artykułu warto zweryfikować z tabelą w oryginale.`);
-  const names = ["Większościowy", "Drzewo (≈J48)", "Regr. logistyczna", "MLP", "Random Forest", "Gradient Boosting"];
-  const keys = ["Większościowy (straw man)", "Drzewo decyzyjne (~J48)", "Regresja logistyczna", "MLP", "Random Forest", "Gradient Boosting"];
-  const paper = [37.2, 85.1, 78.1, 91.7, 0, 0];
-  const r = (k) => keys.map((m) => +base.results[k][m].acc.toFixed(1));
-  s.addChart(pres.charts.BAR, [
-    { name: "Kwapisz i in. 2011 (losowa)", labels: names, values: paper },
-    { name: "Nasze: 43 cechy, losowa", labels: names, values: r("43 cechy (Kwapisz) | random") },
-    { name: "Nasze: 43 cechy, po osobach", labels: names, values: r("43 cechy (Kwapisz) | user") },
-    { name: "Nasze: 83 cechy, po osobach", labels: names, values: r("Cechy rozszerzone | user") },
-  ], {
-    x: M, y: 1.5, w: 8.2, h: 5.15, barDir: "col", barGrouping: "clustered", barGapWidthPct: 60,
-    chartColors: [K.gray, K.slate, K.tealMid, K.teal],
-    valAxisMinVal: 0, valAxisMaxVal: 100, valAxisMajorUnit: 20, valAxisTitle: "Dokładność [%]", showValAxisTitle: true,
-    valAxisTitleFontFace: FONT, valAxisTitleFontSize: 12, valAxisTitleColor: K.muted,
-    catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT, catAxisLabelFontSize: 11, valAxisLabelFontSize: 11,
-    catAxisLabelColor: K.body, valAxisLabelColor: K.muted, valGridLine: { color: K.border, size: 0.75 }, catGridLine: { style: "none" },
-    showLegend: true, legendPos: "b", legendFontFace: FONT, legendFontSize: 11, legendColor: K.body,
-    showValue: false, catAxisLineShow: false, valAxisLineShow: false,
+    `[0:50] Porównuję się z artykułem Kwapisza na tym samym zbiorze i tym samym, losowym podziale danych. Najlepszy model w artykule, perceptron wielowarstwowy, osiągnął 91,7 procent dla sześciu klas. Gradient Boosting na tych samych 43 cechach daje ${fmt(r43)} procent, a z cechami rozszerzonymi do 83 ${fmt(r83)} procent. Ale ten podział jest zbyt optymistyczny, bo okna tej samej osoby są w treningu i w teście. Gdy testuję na osobach spoza treningu, wyniki spadają do ${fmt(u43)} i ${fmt(u83)} procent. Te liczby są miarodajne dla aplikacji, bo będzie ona działać u nowych osób. Wartość z artykułu warto sprawdzić w jego tabeli wyników.`);
+  txt(s, "Dokładność, 6 klas, walidacja losowa (jak w artykule)", { x: M, y: 1.5, w: 7.6, h: 0.4, fontSize: 16, bold: true, color: K.muted });
+  s.addChart(pres.charts.BAR, [{ name: "Dokładność", labels: ["Kwapisz 2011\n(MLP, 43 cechy)", "Nasze GB\n43 cechy", "Nasze GB\n83 cechy"], values: [91.7, +r43.toFixed(1), +r83.toFixed(1)] }], {
+    x: M, y: 1.95, w: 7.1, h: 4.6, barDir: "col", barGapWidthPct: 45,
+    chartColors: [K.gray, K.tealMid, K.teal],
+    valAxisMinVal: 0, valAxisMaxVal: 100, valAxisMajorUnit: 20, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" },
+    catAxisLabelFontFace: FONT, catAxisLabelFontSize: 16, catAxisLabelColor: K.ink, catAxisLineShow: false,
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: '0.0"%"', dataLabelFontFace: FONT, dataLabelFontSize: 22, dataLabelFontBold: true, dataLabelColor: K.ink,
+    showLegend: false,
   });
-  const rx = M + 8.5, rw = W - 8.5;
-  const callouts = [
-    [`${fmt(base.results["Cechy rozszerzone | user"]["Gradient Boosting"].acc)}%`, "najlepszy wynik po osobach (Gradient Boosting, 6 klas)"],
-    ["−7…15 p.p.", "spadek przy teście na nowych osobach; podział losowy zawyża wynik"],
-    ["+4…6 p.p.", "zysk z cech rozszerzonych (moduł |a|, FFT, korelacje)"],
-  ];
-  callouts.forEach(([v, l], j) => {
-    const y = 1.5 + j * 1.77;
-    card(s, rx, y, rw, 1.6, j === 0 ? { fill: K.tealLight, line: K.tealLight } : {});
-    txt(s, v, { x: rx + 0.25, y: y + 0.15, w: rw - 0.5, h: 0.6, fontSize: 30, bold: true, color: j === 0 ? K.tealDark : K.teal });
-    txt(s, l, { x: rx + 0.25, y: y + 0.8, w: rw - 0.5, h: 0.7, fontSize: 13, color: K.body });
-  });
-  source(s, "Okno 10 s; [8] Kwapisz i in. 2011 (Tabela wyników, Weka, 10-krotna CV); RF i GB nie były badane w [8]");
+  const rx = M + 7.4, rw = W - 7.4;
+  card(s, rx, 1.5, rw, 2.35, { fill: K.tealLight, line: K.tealLight });
+  txt(s, "Na nowych osobach", { x: rx + 0.35, y: 1.72, w: rw - 0.7, h: 0.4, fontSize: 18, bold: true, color: K.tealDark });
+  txt(s, `${fmt(u43)}% → ${fmt(u83)}%`, { x: rx + 0.35, y: 2.2, w: rw - 0.7, h: 0.7, fontSize: 30, bold: true, color: K.tealDark });
+  txt(s, "GB: 43 → 83 cechy", { x: rx + 0.35, y: 3.0, w: rw - 0.7, h: 0.4, fontSize: 16, color: K.tealDark });
+  card(s, rx, 4.1, rw, 2.35);
+  txt(s, `−${fmt(r83 - u83, 0)}…${fmt(r43 - u43, 0)} p.p.`, { x: rx + 0.35, y: 4.35, w: rw - 0.7, h: 0.7, fontSize: 34, bold: true, color: K.teal });
+  txt(s, "spadek względem walidacji losowej: ta zawyża wynik", { x: rx + 0.35, y: 5.15, w: rw - 0.7, h: 0.9, fontSize: 16, color: K.body });
+  source(s, "GB: Gradient Boosting; okno 10 s; [8] Kwapisz i in. 2011");
 }
 
 // ================= 9. Macierz pomyłek =================
