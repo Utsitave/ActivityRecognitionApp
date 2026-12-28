@@ -1,6 +1,9 @@
+import os
 import sqlite3
+from pathlib import Path
 
-DB_NAME = "app.db"
+# Overridable via APP_DB_PATH (e.g. tests point it at a temporary file).
+DB_NAME = os.environ.get("APP_DB_PATH", str(Path(__file__).parent / "app.db"))
 
 
 def init_db():
