@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 import uuid
@@ -14,9 +15,16 @@ from pwdlib import PasswordHash
 from db import get_db
 
 
-_secrets_file = "C:\\Users\\utsit\\Projects\\ActivityRecognitionApp\\backend\\Security\\.secrets"
-with open(_secrets_file, "r", encoding="utf-8") as _f:
-    SECRET_KEY = _f.read().strip()
+def _load_secret_key() -> str:
+    """APP_SECRET_KEY if set, otherwise backend/Security/.secrets."""
+    env_key = os.environ.get("APP_SECRET_KEY")
+    if env_key:
+        return env_key
+    secrets_file = Path(__file__).resolve().parent.parent / "Security" / ".secrets"
+    return secrets_file.read_text(encoding="utf-8").strip()
+
+
+SECRET_KEY = _load_secret_key()
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_TTL = 15 * 60        # 15 minutes

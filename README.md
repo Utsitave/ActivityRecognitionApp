@@ -43,14 +43,32 @@ Single-page card UI with:
 
 ```bash
 cd backend
+pip install -r requirements.txt
 uvicorn main:app --port 8081 --reload
 ```
 
 Then open `frontend/index.html` directly in a browser. The frontend expects the API at `http://localhost:8081`.
+
+## Running tests
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests live in `backend/tests/`. They run against a temporary SQLite file and a
+test secret, so they never touch `backend/app.db` or `Security/.secrets`.
+
+Two environment variables control this (also usable outside tests):
+
+| Variable | Default |
+|----------|---------|
+| `APP_DB_PATH` | `backend/app.db` |
+| `APP_SECRET_KEY` | contents of `backend/Security/.secrets` |
 
 ## What's not done yet
 
 - Activity recognition / ML model integration
 - Edit / delete individual activity records
 - User-facing password-reset flow
-- Tests
