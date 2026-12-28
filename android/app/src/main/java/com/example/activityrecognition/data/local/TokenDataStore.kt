@@ -25,6 +25,11 @@ class TokenDataStore @Inject constructor(@ApplicationContext private val context
     val refreshTokenFlow = context.dataStore.data.map { it[REFRESH_TOKEN] }
     val usernameFlow = context.dataStore.data.map { it[USERNAME] }
 
+    // Single source of truth for "is someone logged in": the username, but only while an access token exists.
+    val sessionUsernameFlow = context.dataStore.data.map { prefs ->
+        if (prefs[ACCESS_TOKEN] != null) prefs[USERNAME] else null
+    }
+
     // Synchronous in-memory cache — read by the OkHttp interceptor without blocking.
     @Volatile private var cachedToken: String? = null
 

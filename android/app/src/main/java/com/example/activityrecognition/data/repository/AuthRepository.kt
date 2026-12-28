@@ -17,7 +17,8 @@ class AuthRepository @Inject constructor(
     private val api: ApiService,
     private val tokenStore: TokenDataStore,
 ) {
-    val usernameFlow = tokenStore.usernameFlow
+    /** Emits the logged-in username, or null when there is no stored session. */
+    val sessionUsernameFlow = tokenStore.sessionUsernameFlow
 
     suspend fun login(username: String, password: String): AuthResult {
         return try {
@@ -50,6 +51,4 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun logout() = tokenStore.clearTokens()
-
-    suspend fun isLoggedIn(): Boolean = tokenStore.getAccessToken() != null
 }
