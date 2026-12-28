@@ -14,8 +14,6 @@ import javax.inject.Inject
 data class AuthUiState(
     val isLoading: Boolean = false,
     val error: String? = null,
-    val isAuthenticated: Boolean = false,
-    val username: String = "",
 )
 
 @HiltViewModel
@@ -26,15 +24,8 @@ class AuthViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState = _uiState.asStateFlow()
 
-    init {
-        viewModelScope.launch {
-            if (authRepository.isLoggedIn()) {
-                authRepository.usernameFlow.collect { name ->
-                    if (name != null) _uiState.update { it.copy(isAuthenticated = true, username = name) }
-                }
-            }
-        }
-    }
+    // Whether the user is logged in is not tracked here: it comes from SessionViewModel, which observes the
+    // stored tokens. A successful login/register saves the tokens, and the navigation reacts to that.
 
     fun login(username: String, password: String) {
         if (username.isBlank() || password.isBlank()) {
@@ -44,9 +35,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             when (val result = authRepository.login(username, password)) {
-                is AuthResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, isAuthenticated = true, username = result.username)
-                }
+                is AuthResult.Success -> _uiState.update { AuthUiState() }
                 is AuthResult.Error -> _uiState.update {
                     it.copy(isLoading = false, error = result.message)
                 }
@@ -62,20 +51,11 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             when (val result = authRepository.register(username, email, password)) {
-                is AuthResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, isAuthenticated = true, username = result.username)
-                }
+                is AuthResult.Success -> _uiState.update { AuthUiState() }
                 is AuthResult.Error -> _uiState.update {
                     it.copy(isLoading = false, error = result.message)
                 }
             }
-        }
-    }
-
-    fun logout() {
-        viewModelScope.launch {
-            authRepository.logout()
-            _uiState.update { AuthUiState() }
         }
     }
 
