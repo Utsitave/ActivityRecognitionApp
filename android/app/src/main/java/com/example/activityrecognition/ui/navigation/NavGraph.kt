@@ -6,6 +6,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,7 +36,17 @@ fun NavGraph(sessionViewModel: SessionViewModel = hiltViewModel()) {
     }
 
     val navController = rememberNavController()
-    val startDestination = if (session is SessionState.LoggedIn) Routes.COLLECT else Routes.AUTH
+
+    // The start destination is fixed at the first composition after Loading. Changing it later would make NavHost
+    // build a new graph; instead, all later login/logout navigation is done by the LaunchedEffect below.
+    val startDestination = remember {
+        if (session is SessionState.LoggedIn) Routes.COLLECT else Routes.AUTH
+    }
+
+    // Keep the last logged-in username, so the Collect screen does not show an empty name while it fades out
+    // after logout.
+    var lastUsername by remember { mutableStateOf("") }
+    (session as? SessionState.LoggedIn)?.let { lastUsername = it.username }
 
     // Follow the session: login/register saves tokens -> collect, logout clears them -> auth.
     // popUpTo(graph) clears the back stack, so the previous screen and its ViewModel are destroyed
@@ -48,9 +61,8 @@ fun NavGraph(sessionViewModel: SessionViewModel = hiltViewModel()) {
             AuthScreen()
         }
         composable(Routes.COLLECT) {
-            val username = (session as? SessionState.LoggedIn)?.username.orEmpty()
             CollectScreen(
-                username = username,
+                username = lastUsername,
                 onLogout = sessionViewModel::logout,
             )
         }

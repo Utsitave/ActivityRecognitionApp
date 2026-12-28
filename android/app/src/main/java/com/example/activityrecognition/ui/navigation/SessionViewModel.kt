@@ -6,9 +6,11 @@ import com.example.activityrecognition.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
 
 sealed interface SessionState {
@@ -28,7 +30,11 @@ class SessionViewModel @Inject constructor(
 ) : ViewModel() {
 
     val session: StateFlow<SessionState> = authRepository.sessionUsernameFlow
-        .map { username -> if (username != null) SessionState.LoggedIn(username) else SessionState.LoggedOut }
+        .map<String?, SessionState> { username ->
+            if (username != null) SessionState.LoggedIn(username) else SessionState.LoggedOut
+        }
+        // An unreadable/corrupt prefs file must not crash the app at startup: treat it as logged out.
+        .catch { e -> if (e is IOException) emit(SessionState.LoggedOut) else throw e }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SessionState.Loading)
 
     fun logout() {
